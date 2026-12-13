@@ -1,63 +1,32 @@
-# 🌵 Saguaro Auto Liker
+# Saguaro
 
-A production-ready browser extension for automatically liking Instagram posts while scrolling through your feed.
+A small, local-first Instagram browsing companion for Chrome and Firefox.
 
-## Features
+Saguaro provides a per-tab session dashboard, optional auto-scroll and auto-like, manual previous/next and Like controls, and recent activity. Start a session explicitly on the Instagram home feed; it continues while the popup is closed, pauses on hidden tabs or other routes, and stops on reload or End. A single four-second cycle checks visible post controls before scrolling. When a Like is requested, scrolling waits until the next cycle; the extension does not retry the same post element. Ambiguous or unsupported controls are intentionally skipped. A Like request is not a verified Instagram server response.
 
-- Auto-like posts as you scroll through Instagram
-- Configurable delays between likes and scrolls
-- Material-UI based popup interface
-- TypeScript for type safety
-- Comprehensive unit tests
-- Works on Chrome and Firefox
+## Install locally
 
-## Installation
+Requires Node.js 20 or later. No third-party dependencies.
 
-1. Install dependencies:
-```bash
-npm install
+```sh
+npm ci
+npm run check
 ```
 
-2. Build the extension:
-```bash
-npm run build
-```
+**Chrome:** open `chrome://extensions`, enable Developer mode, choose Load unpacked, and select `dist/chrome`.
 
-3. Load in Chrome:
-   - Open `chrome://extensions/`
-   - Enable "Developer mode"
-   - Click "Load unpacked"
-   - Select the `dist` folder
+**Firefox:** open `about:debugging#/runtime/this-firefox`, choose Load Temporary Add-on, and select `dist/firefox/manifest.json`. Temporary installations are removed when Firefox restarts. Persistent installation requires signing.
+
+Reload any already-open instagram.com tab after installing. Open the popup on that tab, start a session, choose Auto-scroll and/or Auto-like, then click Start session. End stops the session timer. If Instagram changes its markup or uses a different language, the Like control may be unavailable; use the native page control instead.
 
 ## Development
 
-- `npm run dev` - Build in development mode with watch
-- `npm test` - Run unit tests
-- `npm run test:watch` - Run tests in watch mode
+`npm run build` creates independent browser packages. `npm test` checks viewport selection, Like-label validation, formatting and package integrity. Browser testing against a live Instagram session is still required. No store listing or signed release is implied.
 
-## Usage
+## Privacy
 
-1. Navigate to Instagram.com
-2. Click the extension icon
-3. Toggle the auto-liker on/off
-4. Adjust delays as needed
-5. The extension will automatically like visible posts while scrolling
+No external requests, tracking, account credentials or persistent browsing history. Session state and the last ten activity messages exist only in the current tab's memory and disappear on reload. The extension requests access only to instagram.com and the active tab. It is not affiliated with Instagram or Meta. Automated engagement may violate Instagram's rules or trigger account restrictions; there is no guarantee against enforcement.
 
-## Settings
+## Changes in v2
 
-- **Like Delay**: Time between each like (1-5 seconds)
-- **Scroll Delay**: Time between scroll actions (1-3 seconds)
-
-## Safety Features
-
-- Only likes posts currently in viewport
-- Configurable delays to avoid rate limiting
-- Easy toggle on/off functionality
-
-## Tech Stack
-
-- React 18 with TypeScript
-- Material-UI for components
-- Jest for testing
-- Webpack for bundling
-- Chrome Extension Manifest V3
+Replaced global storage polling with per-tab messaging and an explicitly started session timer, rebuilt the popup with native light/dark themes, removed dependency-heavy tooling, and added deterministic cross-browser builds and tests.

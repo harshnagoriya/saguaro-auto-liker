@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Saguaro</title><link rel="stylesheet" href="popup.css"></head>
+<body>
+<header><img src="icons/icon48.png" width="42" height="42" alt=""><div><h1>saguaro<span>.</span></h1><p>Instagram auto-liker</p></div><small>v2.0.2</small></header>
+<main>
+<div class="connection-row"><span id="connection" class="connection" role="status">Connecting…</span><button id="refresh" class="quiet" type="button" title="Refresh session status">Refresh</button></div>
+<section class="hero"><div class="eyebrow">SESSION</div><h2 id="status">Offline</h2><p id="description"></p></section>
+<div class="stats"><section><div class="eyebrow">TIME</div><strong id="time">00:00</strong></section><section><div class="eyebrow">SCROLLS / MOVES</div><strong id="navigation">0</strong></section><section><div class="eyebrow">LIKE REQUESTS</div><strong id="likes">0</strong></section></div>
+<section class="options"><label><input type="checkbox" id="autoScroll" checked> Auto-scroll</label><label><input type="checkbox" id="autoLike" checked> Auto-like</label></section>
+<div class="actions"><button class="primary" id="start" disabled>Start session</button><button id="stop" disabled>End</button></div>
+<div class="controls"><button id="previous" disabled>← Previous</button><button id="next" disabled>Next →</button><button id="like" disabled>♡ Like</button></div>
+<p id="error" role="alert"></p>
+<details><summary>Recent activity</summary><p id="empty">No session activity yet.</p><ul id="activity"></ul></details>
+</main><footer><span>Local only · Visible feed only</span><a href="https://github.com/harshnagoriya/saguaro-auto-liker" target="_blank" rel="noopener noreferrer">GitHub ↗</a></footer>
+<script src="core.js"></script><script src="popup.js"></script></body></html>
