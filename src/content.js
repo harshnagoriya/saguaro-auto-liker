@@ -5,7 +5,7 @@
   globalThis.__saguaroLoaded = true;
   const core = globalThis.SaguaroCore;
   let started = null, elapsed = 0, navigation = 0, likes = 0, activity = [];
-  let scrollTimer = null, likeTimer = null;
+  let cycleTimer = null;
   let autoScroll = true, autoLike = true;
   let requested = new WeakSet();
   const articles = () => Array.from(document.querySelectorAll('main article'));
@@ -19,27 +19,33 @@
       navigation, likes, autoScroll, autoLike, activity, hasPost: Boolean(current()), canLike: Boolean(core.exactLikeButton(current())) };
   }
   function clearTimers() {
-    if (scrollTimer !== null) clearInterval(scrollTimer);
-    if (likeTimer !== null) clearInterval(likeTimer);
-    scrollTimer = likeTimer = null;
+    if (cycleTimer !== null) clearInterval(cycleTimer);
+    cycleTimer = null;
   }
-  function likeCurrent() {
-    const post = current(), button = core.exactLikeButton(post);
-    if (!button || requested.has(post) || !core.visibleArea(button.getBoundingClientRect(), innerWidth, innerHeight)) return false;
+  function likeCandidate(candidate) {
+    if (!candidate) return false;
+    const { post, button } = candidate;
     requested.add(post);
     button.click(); likes++; note('Like requested (not independently verified)');
     return true;
   }
+  function likeCurrent() {
+    const post = current();
+    return likeCandidate(core.visibleLikeCandidate(post ? [post] : [], innerWidth, innerHeight, requested));
+  }
   function schedule() {
     clearTimers();
     if (started === null) return;
-    if (autoScroll) scrollTimer = setInterval(() => {
-      if (!visible()) return;
-      window.scrollBy({top: Math.max(120, Math.round(innerHeight * .42)), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
-      navigation++;
-    }, 3000);
-    if (autoLike) likeTimer = setInterval(() => {
-      if (visible()) likeCurrent();
+    if (!autoScroll && !autoLike) return;
+    cycleTimer = setInterval(() => {
+      if (!visible() || started === null) return;
+      // Check the currently visible controls before moving the viewport.
+      // If a request is made, leave the viewport in place until the next cycle.
+      if (autoLike && likeCandidate(core.visibleLikeCandidate(articles(), innerWidth, innerHeight, requested))) return;
+      if (autoScroll) {
+        window.scrollBy({top: Math.max(120, Math.round(innerHeight * .42)), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
+        navigation++;
+      }
     }, 4000);
   }
   function stop() {

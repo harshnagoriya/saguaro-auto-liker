@@ -2,7 +2,7 @@
 
 A small, local-first Instagram browsing companion for Chrome and Firefox.
 
-Saguaro provides a per-tab session dashboard, optional auto-scroll and auto-like, manual previous/next and Like controls, and recent activity. Start a session explicitly on the Instagram home feed; it continues while the popup is closed, pauses on hidden tabs or other routes, and stops on reload or End. Auto-scroll runs every three seconds and auto-like checks the visible post every four seconds; the extension does not retry the same post element. A Like request is not a verified Instagram server response.
+Saguaro provides a per-tab session dashboard, optional auto-scroll and auto-like, manual previous/next and Like controls, and recent activity. Start a session explicitly on the Instagram home feed; it continues while the popup is closed, pauses on hidden tabs or other routes, and stops on reload or End. A single four-second cycle checks visible post controls before scrolling. When a Like is requested, scrolling waits until the next cycle; the extension does not retry the same post element. Ambiguous or unsupported controls are intentionally skipped. A Like request is not a verified Instagram server response.
 
 ## Install locally
 
@@ -17,7 +17,7 @@ npm run check
 
 **Firefox:** open `about:debugging#/runtime/this-firefox`, choose Load Temporary Add-on, and select `dist/firefox/manifest.json`. Temporary installations are removed when Firefox restarts. Persistent installation requires signing.
 
-Reload any already-open instagram.com tab after installing. Open the popup on that tab, start a session, choose Auto-scroll and/or Auto-like, then click Start session. End stops both timers. If Instagram changes its markup or uses a different language, the Like control may be unavailable; use the native page control instead.
+Reload any already-open instagram.com tab after installing. Open the popup on that tab, start a session, choose Auto-scroll and/or Auto-like, then click Start session. End stops the session timer. If Instagram changes its markup or uses a different language, the Like control may be unavailable; use the native page control instead.
 
 ## Development
 
@@ -29,4 +29,4 @@ No external requests, tracking, account credentials or persistent browsing histo
 
 ## Changes in v2
 
-Replaced global storage polling with per-tab messaging and explicitly started timers, rebuilt the popup with native light/dark themes, removed dependency-heavy tooling, and added deterministic cross-browser builds and tests.
+Replaced global storage polling with per-tab messaging and an explicitly started session timer, rebuilt the popup with native light/dark themes, removed dependency-heavy tooling, and added deterministic cross-browser builds and tests.

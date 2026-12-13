@@ -23,11 +23,19 @@
     });
     return matches.length === 1 ? matches[0] : null;
   }
+  function visibleLikeCandidate(posts, width, height, requested) {
+    for (const post of posts) {
+      if (requested.has(post) || !visibleArea(post.getBoundingClientRect(), width, height)) continue;
+      const button = exactLikeButton(post);
+      if (button && visibleArea(button.getBoundingClientRect(), width, height)) return { post, button };
+    }
+    return null;
+  }
   function formatTime(ms) {
     const seconds = Math.floor(Math.max(0, ms) / 1000);
     return [Math.floor(seconds / 60), seconds % 60].map(n => String(n).padStart(2, '0')).join(':');
   }
-  const api = { visibleArea, currentPost, exactLikeButton, formatTime };
+  const api = { visibleArea, currentPost, exactLikeButton, visibleLikeCandidate, formatTime };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.SaguaroCore = api;
 })(globalThis);
