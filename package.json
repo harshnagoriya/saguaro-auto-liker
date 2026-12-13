@@ -1,6 +1,6 @@
 {
   "name": "saguaro-auto-liker",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "private": true,
   "description": "User-controlled Instagram browsing companion",
   "scripts": {

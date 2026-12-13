@@ -35,7 +35,7 @@ for(const browser of ['chrome','firefox']){
   for(const file of ['core.js','content.js','popup.js','popup.html','popup.css']) fs.copyFileSync(path.join(root,'src',file),path.join(dir,file));
   const icons={16:'icons/icon16.png',48:'icons/icon48.png',128:'icons/icon128.png'};
   for(const size of [16,48,128]) fs.writeFileSync(path.join(dir,icons[size]),icon(size));
-  const manifest={manifest_version:3,name:'Saguaro',version,description:'A user-controlled Instagram browsing companion.',permissions:['activeTab'],host_permissions:['https://www.instagram.com/*'],action:{default_popup:'popup.html',default_title:'Saguaro',default_icon:icons},icons,content_scripts:[{matches:['https://www.instagram.com/*'],js:['core.js','content.js'],run_at:'document_idle'}]};
+  const manifest={manifest_version:3,name:'Saguaro',version,description:'Instagram auto-scroll and auto-like with explicit session controls.',permissions:['activeTab'],host_permissions:['https://www.instagram.com/*'],action:{default_popup:'popup.html',default_title:'Saguaro',default_icon:icons},icons,content_scripts:[{matches:['https://www.instagram.com/*'],js:['core.js','content.js'],run_at:'document_idle'}]};
   if(browser==='firefox') manifest.browser_specific_settings={gecko:{id:'saguaro-auto-liker@example.com',strict_min_version:'140.0',data_collection_permissions:{required:['none']}}};
   fs.writeFileSync(path.join(dir,'manifest.json'),JSON.stringify(manifest,null,2)+'\n');
   console.log('Built '+dir);

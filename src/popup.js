@@ -12,11 +12,15 @@
   function render() {
     $('connection').textContent = state ? 'Instagram connected' : 'Not connected';
     $('connection').classList.toggle('connected', !!state);
-    $('status').textContent = !state ? 'Offline' : state.running ? 'Session active' : 'Ready';
+    $('status').textContent = !state ? 'Offline' : state.paused ? 'Paused' : state.running ? 'Running' : 'Ready';
     $('description').textContent = !state ? 'Open or reload instagram.com, then reopen Saguaro.' :
-      state.running ? 'Browse at your own pace. Every action is yours.' : 'Start a session to enable browsing controls.';
+      state.paused ? 'Return to the visible Instagram home feed to resume.' : state.running ? 'Auto-scroll and auto-like follow your selected controls.' : 'Choose your options and start a session.';
     $('time').textContent = SaguaroCore.formatTime(state?.elapsed || 0);
     $('navigation').textContent = String(state?.navigation || 0);
+    $('likes').textContent = String(state?.likes || 0);
+    $('autoScroll').checked = state?.autoScroll ?? true;
+    $('autoLike').checked = state?.autoLike ?? true;
+    $('autoScroll').disabled = $('autoLike').disabled = busy || !state;
     $('start').disabled = busy || !state || state.running;
     $('stop').disabled = busy || !state?.running;
     for (const id of ['previous','next','like']) $(id).disabled = busy || !state?.running || !state.hasPost || (id === 'like' && !state.canLike);
@@ -26,11 +30,11 @@
     }
     $('empty').hidden = !!state?.activity?.length;
   }
-  async function command(name) {
+  async function command(name, options) {
     if (busy || tabId === undefined) return;
-    busy = true; render(); $('error').textContent = '';
+    busy = true; render(); if(name !== 'status') $('error').textContent = '';
     try {
-      const result = await call(chrome.tabs.sendMessage.bind(chrome.tabs), tabId, { namespace:'saguaro', command:name });
+      const result = await call(chrome.tabs.sendMessage.bind(chrome.tabs), tabId, { namespace:'saguaro', command:name, options });
       if (!result) throw new Error('No reply from Instagram. Reload the page.');
       state = result.status;
       if (!result.ok) $('error').textContent = result.error;
@@ -38,6 +42,7 @@
     finally { busy = false; render(); }
   }
   for (const id of buttons) $(id).addEventListener('click', () => command(id));
+  for (const id of ['autoScroll','autoLike']) $(id).addEventListener('change', () => command('configure', {autoScroll:$('autoScroll').checked,autoLike:$('autoLike').checked}));
   $('refresh').addEventListener('click', () => command('status'));
   async function init() {
     render();
@@ -48,4 +53,5 @@
     } catch (error) { $('error').textContent = error.message; }
   }
   init();
+  setInterval(() => command('status'), 1000);
 })();

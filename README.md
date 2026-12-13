@@ -2,7 +2,7 @@
 
 A small, local-first Instagram browsing companion for Chrome and Firefox.
 
-Saguaro provides a per-tab session dashboard, explicit previous/next and Like controls, and recent activity. It does not automatically scroll, send likes in the background, or retry engagement. A Like request is not a verified Instagram server response.
+Saguaro provides a per-tab session dashboard, optional auto-scroll and auto-like, manual previous/next and Like controls, and recent activity. Start a session explicitly on the Instagram home feed; it continues while the popup is closed, pauses on hidden tabs or other routes, and stops on reload or End. Auto-scroll runs every three seconds and auto-like checks the visible post every four seconds; the extension does not retry the same post element. A Like request is not a verified Instagram server response.
 
 ## Install locally
 
@@ -17,7 +17,7 @@ npm run check
 
 **Firefox:** open `about:debugging#/runtime/this-firefox`, choose Load Temporary Add-on, and select `dist/firefox/manifest.json`. Temporary installations are removed when Firefox restarts. Persistent installation requires signing.
 
-Reload any already-open instagram.com tab after installing. Open the popup on that tab, start a session, and use the controls. If Instagram changes its markup or uses a different language, the Like control may be unavailable; use the native page control instead.
+Reload any already-open instagram.com tab after installing. Open the popup on that tab, start a session, choose Auto-scroll and/or Auto-like, then click Start session. End stops both timers. If Instagram changes its markup or uses a different language, the Like control may be unavailable; use the native page control instead.
 
 ## Development
 
@@ -25,8 +25,8 @@ Reload any already-open instagram.com tab after installing. Open the popup on th
 
 ## Privacy
 
-No external requests, tracking, account credentials or persistent browsing history. Session state and the last ten activity messages exist only in the current tab's memory and disappear on reload. The extension requests access only to instagram.com and the active tab. It is not affiliated with Instagram or Meta. Use in accordance with Instagram's terms.
+No external requests, tracking, account credentials or persistent browsing history. Session state and the last ten activity messages exist only in the current tab's memory and disappear on reload. The extension requests access only to instagram.com and the active tab. It is not affiliated with Instagram or Meta. Automated engagement may violate Instagram's rules or trigger account restrictions; there is no guarantee against enforcement.
 
 ## Changes in v2
 
-Replaced polling and timers with explicit messages, rebuilt the popup with native light/dark themes, removed dependency-heavy tooling, and added deterministic cross-browser builds and tests.
+Replaced global storage polling with per-tab messaging and explicitly started timers, rebuilt the popup with native light/dark themes, removed dependency-heavy tooling, and added deterministic cross-browser builds and tests.
